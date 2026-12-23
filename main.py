@@ -17,11 +17,7 @@ def validate_non_negative_integer(number):
 
 class Item:
     def __init__(self, name, closed_packs, has_open_pack, alert_threshold=0):
-        clean_name=str(name).strip()
-        if name and clean_name:
-            self.name = clean_name
-        else:
-            raise ValueError(f"Name cannot be empty")
+        self.name=validate_name(name)
         cp=validate_non_negative_integer(closed_packs)
         if cp>=0:
             self.closed_packs=cp
@@ -64,7 +60,7 @@ class Item:
         if self.closed_packs>0:
             print("Would you like to open a new one?")
 
-    def use_intact_packaging(self):
+    def use_closed_pack(self):
         if self.closed_packs<1:
             print(f"error, there is no closed pack of {self.name}")
             return
@@ -87,6 +83,9 @@ class Item:
               f"Your alert threshold is {self.alert_threshold}."
               f"Would you like to add {self.name} to your shopping list?")
 
+    def get_name(self):
+        return self.name
+
     def print(self):
         print(f"item: {self.name}, has: {self.closed_packs} closed packs."
               f"alert threshold set to: {self.alert_threshold}")
@@ -95,26 +94,53 @@ class Item:
         else:
             print("there is no open pack")
 
+
+def validate_name(name):
+    clean_name = str(name).strip()
+    if name and clean_name:
+       return clean_name
+    else:
+        raise ValueError(f"Name cannot be empty")
+
+
 def main():
-    store=[]
+
+    inventory={}
     print(f'Home inventory project is running')
-    #names=(132,"123","   '","   0   ","a F",None,"none","   ",0)
+    #names=(132,"123","   '","   0   ","a F",None,"none","   ",0,"קמח")
+    names=("FLour","flour","salt","  salt","sAlt   ","Salt  ")
     #number=(-2.0,"2.0",0,-1,None,"inf","ABC",2.0)
-    names=(False,True,0,"   ","   ")
+    #names=(False,True,0,"   ","   ")
     #for i,numbers in enumerate(number, start=1):
     for i, numbers in enumerate(names, start=1):
         print(f"+++++++ {i},{numbers} ++++++")
         try:
-            item1 = Item(numbers, 2, True,2.0)
-            item1.print()
+            clean_name=validate_name(numbers)
+            item_key=clean_name.casefold()
+            if item_key in inventory:
+                print(f"you have already {inventory[item_key].get_name()} in your inventory")
+                inventory[item_key].print()
+                continue
+            inventory[item_key]=(Item(clean_name, i, True,min(i,2)))
+            item_to_print=inventory.get(item_key)
+            if item_to_print is None:
+                print(f"can't find item {clean_name}")
+            else:
+                item_to_print.print()
         except (ValueError, TypeError, OverflowError) as e:
             print(f"{e}")
         else:
-            item1.finish_open_pack()
-            item1.finish_open_pack()
-            item1.open_pack()
-            item1.open_pack()
-            item1.use_intact_packaging()
+            inventory[item_key].finish_open_pack()
+            inventory[item_key].finish_open_pack()
+            inventory[item_key].open_pack()
+            inventory[item_key].open_pack()
+            inventory[item_key].use_closed_pack()
+
+    print("=============")
+
+    for item in inventory:
+        inventory[item].print()
+
     # print("=============")
     # item2=Item("סוכר",2,False,4)
     # item2.use_intact_packaging()
